@@ -1,9 +1,8 @@
 package com.serilum.erodingstoneentities.util;
 
 import com.natamus.collective.functions.ConfigFunctions;
+import com.natamus.collective.functions.ItemFunctions;
 import com.serilum.erodingstoneentities.config.ConfigHandler;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,8 +16,8 @@ import java.util.*;
 public class Util {
 	private static final List<Block> iceblocks = new ArrayList<Block>(Arrays.asList(Blocks.ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE, Blocks.PACKED_ICE));
 	
-	public static Item getErodeIntoItem(Item item) {
-		String itemId = BuiltInRegistries.ITEM.getKey(item).toString();
+	public static Item getErodeIntoItem(Level level, Item item) {
+		String itemId = ItemFunctions.getItemId(level, item);
 		if (ConfigFunctions.isInIdList(ConfigHandler.itemsWhichErodeIntoClay, itemId)) {
 			if (ConfigHandler.erodeIntoClayBlockInsteadOfClayBall) {
 				return Items.CLAY;
@@ -34,25 +33,14 @@ public class Util {
 		return null;
 	}
 	
-	public static void transformItemEntity(Level world, ItemEntity ie) {
-		ItemStack stack = ie.getItem();
-		if (stack == null) {
+	public static void transformItemEntity(ItemEntity itemEntity) {
+		ItemStack stack = itemEntity.getItem();
+		Item erodedItem = getErodeIntoItem(itemEntity.level(), stack.getItem());
+		if (erodedItem == null) {
 			return;
 		}
-		
-		Item item = stack.getItem();
-		if (item == null) {
-			return;
-		}
-		
-		Item toitem = getErodeIntoItem(item);
-		if (toitem == null) {
-			return;
-		}
-		
-		ItemEntity newie = new ItemEntity(world, ie.getX(), ie.getY(), ie.getZ(), new ItemStack(toitem, stack.getCount()));
-		ie.remove(RemovalReason.DISCARDED);
-		world.addFreshEntity(newie);
+
+		itemEntity.setItem(new ItemStack(erodedItem, stack.getCount()));
 	}
 	
 	public static boolean isIceBlock(Block block) {

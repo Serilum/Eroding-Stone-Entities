@@ -16,13 +16,13 @@ public class ForgeErodingEvent {
 	}
 
 	@SubscribeEvent
-	public static void onWorldTick(LevelTickEvent.Post e) {
+	public static void onLevelTick(LevelTickEvent.Post e) {
 		Level level = e.level();
 		if (level.isClientSide()) {
 			return;
 		}
 
-		ErodingEvent.onWorldTick((ServerLevel)level);
+		ErodingEvent.onLevelTick((ServerLevel)level);
 	}
 	
 	@SubscribeEvent
