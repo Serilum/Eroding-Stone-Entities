@@ -10,13 +10,13 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 public class ForgeErodingEvent {
 	@SubscribeEvent
-	public static void onWorldTick(LevelTickEvent e) {
+	public static void onLevelTick(LevelTickEvent e) {
 		Level level = e.level;
 		if (level.isClientSide || !e.phase.equals(Phase.START)) {
 			return;
 		}
 
-		ErodingEvent.onWorldTick((ServerLevel)level);
+		ErodingEvent.onLevelTick((ServerLevel)level);
 	}
 	
 	@SubscribeEvent
