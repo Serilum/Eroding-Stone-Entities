@@ -18,85 +18,85 @@ import java.util.HashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ErodingEvent {
-	private static final HashMap<Level, Integer> worldtickcount = new HashMap<Level, Integer>();
-	private static final HashMap<Level, CopyOnWriteArrayList<ItemEntity>> perworldentities = new HashMap<Level, CopyOnWriteArrayList<ItemEntity>>();
-	private static final HashMap<ItemEntity, Integer> iecount = new HashMap<ItemEntity, Integer>();
-	
-	public static void onWorldTick(ServerLevel world) {
-		if (!worldtickcount.containsKey(world)) {
-			worldtickcount.put(world, 1);
+	private static final HashMap<Level, Integer> levelTickCount = new HashMap<>();
+	private static final HashMap<Level, CopyOnWriteArrayList<ItemEntity>> perLevelItemEntities = new HashMap<>();
+	private static final HashMap<ItemEntity, Integer> secondsLeftPerItemEntity = new HashMap<>();
+
+	public static void onLevelTick(ServerLevel level) {
+		if (!levelTickCount.containsKey(level)) {
+			levelTickCount.put(level, 1);
 			return;
 		}
-		
-		int currenttick = worldtickcount.get(world);
-		if (currenttick % 20 != 0) {
-			worldtickcount.put(world, currenttick+1);
+
+		int currentTick = levelTickCount.get(level);
+		if (currentTick % 20 != 0) {
+			levelTickCount.put(level, currentTick+1);
 			return;
 		}
-		worldtickcount.put(world, 1);
-		
-		if (!perworldentities.containsKey(world)) {
+		levelTickCount.put(level, 1);
+
+		if (!perLevelItemEntities.containsKey(level)) {
 			return;
 		}
-		
-		if (perworldentities.get(world).size() > 0) {
-			for (ItemEntity ie : perworldentities.get(world)) {
-				if (!ie.isAlive()) {
-					perworldentities.get(world).remove(ie);
-					iecount.remove(ie);
+
+		if (perLevelItemEntities.get(level).size() > 0) {
+			for (ItemEntity itemEntity : perLevelItemEntities.get(level)) {
+				if (!itemEntity.isAlive()) {
+					perLevelItemEntities.get(level).remove(itemEntity);
+					secondsLeftPerItemEntity.remove(itemEntity);
 					continue;
 				}
-				
-				int timeleft = iecount.get(ie);
-				BlockPos iepos = ie.blockPosition();
-				BlockState ieposstate = world.getBlockState(iepos);
-				if (ieposstate.getBlock().equals(Blocks.WATER)) {
-					int level = ieposstate.getValue(LiquidBlock.LEVEL);
-					if (level > 0) { // flowing
+
+				int secondsLeft = secondsLeftPerItemEntity.get(itemEntity);
+				BlockPos itemEntityPos = itemEntity.blockPosition();
+				BlockState itemEntityPosState = level.getBlockState(itemEntityPos);
+				if (itemEntityPosState.getBlock().equals(Blocks.WATER)) {
+					int waterLevel = itemEntityPosState.getValue(LiquidBlock.LEVEL);
+					if (waterLevel > 0) { // flowing
 						if (ConfigHandler.preventErosionIfAboveIceBlock) {
-							Block belowblock = world.getBlockState(iepos.below()).getBlock();
-							if (Util.isIceBlock(belowblock)) {
+							Block blockBelow = level.getBlockState(itemEntityPos.below()).getBlock();
+							if (Util.isIceBlock(blockBelow)) {
 								continue;
 							}
 						}
-						
-						timeleft-=1;
-						if (timeleft == 0) {
-							perworldentities.get(world).remove(ie);
-							iecount.remove(ie);
-							Util.transformItemEntity(world, ie);
+
+						secondsLeft-=1;
+						if (secondsLeft == 0) {
+							perLevelItemEntities.get(level).remove(itemEntity);
+							secondsLeftPerItemEntity.remove(itemEntity);
+							Util.transformItemEntity(itemEntity);
 							continue;
 						}
 
-						iecount.put(ie, timeleft);
+						secondsLeftPerItemEntity.put(itemEntity, secondsLeft);
 					}
 				}
 			}
 		}
 	}
-	
-	public static void onEntityJoin(Level world, Entity entity) {
-		if (world.isClientSide()) {
+
+	public static void onEntityJoin(Level level, Entity entity) {
+		if (level.isClientSide()) {
 			return;
 		}
-		
+
 		if (!(entity instanceof ItemEntity)) {
 			return;
 		}
-		
-		ItemEntity ie = (ItemEntity)entity;
-		ItemStack stack = ie.getItem();
-		if (Util.getErodeIntoItem(stack.getItem()) == null) {
+
+		ItemEntity itemEntity = (ItemEntity)entity;
+		ItemStack stack = itemEntity.getItem();
+		if (Util.getErodeIntoItem(level, stack.getItem()) == null) {
 			return;
 		}
-		
-		if (!perworldentities.containsKey(world)) {
-			perworldentities.put(world, new CopyOnWriteArrayList<ItemEntity>(Arrays.asList(ie)));
+
+		if (!perLevelItemEntities.containsKey(level)) {
+			perLevelItemEntities.put(level, new CopyOnWriteArrayList<>(Arrays.asList(itemEntity)));
 		}
 		else {
-			perworldentities.get(world).add(ie);
+			perLevelItemEntities.get(level).add(itemEntity);
 		}
-		
-		iecount.put(ie, ConfigHandler.durationInSecondsStoneErodes);
+
+		secondsLeftPerItemEntity.put(itemEntity, ConfigHandler.durationInSecondsStoneErodes);
 	}
 }
