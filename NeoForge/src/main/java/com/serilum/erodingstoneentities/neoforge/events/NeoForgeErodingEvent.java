@@ -9,13 +9,13 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 public class NeoForgeErodingEvent {
 	@SubscribeEvent
-	public static void onWorldTick(LevelTickEvent.Pre e) {
+	public static void onLevelTick(LevelTickEvent.Pre e) {
 		Level level = e.getLevel();
 		if (level.isClientSide) {
 			return;
 		}
 
-		ErodingEvent.onWorldTick((ServerLevel)level);
+		ErodingEvent.onLevelTick((ServerLevel)level);
 	}
 	
 	@SubscribeEvent

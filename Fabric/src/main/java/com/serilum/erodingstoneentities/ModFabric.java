@@ -27,12 +27,12 @@ public class ModFabric implements ModInitializer {
 	}
 
 	private void loadEvents() {
-		ServerTickEvents.START_WORLD_TICK.register((ServerLevel world) -> {
-			ErodingEvent.onWorldTick(world);
+		ServerTickEvents.START_WORLD_TICK.register((ServerLevel level) -> {
+			ErodingEvent.onLevelTick(level);
 		});
 
-		ServerEntityEvents.ENTITY_LOAD.register((Entity entity, ServerLevel world) -> {
-			ErodingEvent.onEntityJoin(world, entity);
+		ServerEntityEvents.ENTITY_LOAD.register((Entity entity, ServerLevel level) -> {
+			ErodingEvent.onEntityJoin(level, entity);
 		});
 	}
 
