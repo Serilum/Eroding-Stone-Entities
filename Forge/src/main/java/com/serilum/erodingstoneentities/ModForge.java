@@ -1,7 +1,7 @@
 package com.serilum.erodingstoneentities;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
 import com.serilum.erodingstoneentities.forge.config.IntegrateForgeConfig;
 import com.serilum.erodingstoneentities.forge.events.ForgeErodingEvent;
 import com.serilum.erodingstoneentities.util.Reference;

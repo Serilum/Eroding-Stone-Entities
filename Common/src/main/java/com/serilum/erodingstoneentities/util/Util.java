@@ -1,7 +1,7 @@
 package com.serilum.erodingstoneentities.util;
 
-import com.natamus.collective.functions.ConfigFunctions;
-import com.natamus.collective.functions.ItemFunctions;
+import com.serilum.collective.functions.ConfigFunctions;
+import com.serilum.collective.functions.ItemFunctions;
 import com.serilum.erodingstoneentities.config.ConfigHandler;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
